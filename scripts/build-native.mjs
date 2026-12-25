@@ -29,8 +29,8 @@ export function binaryPath(platform = process.platform, arch = process.arch) {
   );
 }
 
-export function buildNative({ all = false, version, cover = false } = {}) {
-  version ??= JSON.parse(readFileSync(join(root, 'packages', 'cli', 'package.json'), 'utf8')).version;
+export function buildNative({ all = false, version: requested, cover = false } = {}) {
+  const version = requested ?? JSON.parse(readFileSync(join(root, 'packages', 'cli', 'package.json'), 'utf8')).version;
   const selected = all
     ? targets
     : targets.filter((target) => target.platform === process.platform && target.arch === process.arch);

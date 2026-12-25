@@ -806,7 +806,7 @@ it('reports the reduction in consumer-private pack bytes during checkout adoptio
   });
   expect((await api.add(consumer)).added).toBe(1);
   expect(reports).toHaveLength(1);
-  const report = reports[0]!;
+  const report = reports[0];
   expect(report.operation).toBe('add');
   expect(report.poolReused).toBe(false);
   expect(report.beforeUniqueBytes).toBeGreaterThan(0);
@@ -1266,7 +1266,7 @@ it('refuses to prune for a moved checkout until store add registers its new path
   expect((await api.add(moved)).failed).toBe(0);
   const registrations = await readdir(join(store, 'consumers'));
   expect(registrations).toHaveLength(1);
-  expect(JSON.parse(await readFile(join(store, 'consumers', registrations[0]!), 'utf8'))).toEqual({
+  expect(JSON.parse(await readFile(join(store, 'consumers', registrations[0]), 'utf8'))).toEqual({
     gitdir: join(moved, '.git'),
   });
   expect(await api.prune()).toMatchObject({ reclaimedBytes: expect.any(Number) });
@@ -1318,7 +1318,7 @@ it('removes a clone from the store so it survives store deletion', async () => {
   const id = (await readFile(join(consumer, '.git', 'gitx-consumer-id'), 'utf8')).trim();
   const result = await api.remove(consumer);
   expect(result).toMatchObject({ removed: 1, skipped: 0, failed: 0 });
-  expect(result.repositories[0]!.objectBytes).toBeGreaterThan(0);
+  expect(result.repositories[0].objectBytes).toBeGreaterThan(0);
   await expect(stat(join(consumer, '.git', 'objects', 'info', 'alternates'))).rejects.toMatchObject({
     code: 'ENOENT',
   });
@@ -1475,7 +1475,7 @@ it.each([['--depth=1'], ['--depth', '1'], ['--single-branch'], ['--filter=blob:n
     expect(await api.run(['clone', '-q', ...flags, remote, 'narrow'])).toBe(0);
     const repo = join(root, 'narrow');
     await expect(stat(join(repo, '.git', 'objects', 'info', 'alternates'))).rejects.toMatchObject({ code: 'ENOENT' });
-    if (flags[0]?.startsWith('--depth')) expect(git(['rev-parse', '--is-shallow-repository'], repo)).toBe('true');
+    if (flags[0].startsWith('--depth')) expect(git(['rev-parse', '--is-shallow-repository'], repo)).toBe('true');
     await expect(stat(store)).rejects.toMatchObject({ code: 'ENOENT' });
   },
 );

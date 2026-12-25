@@ -31,7 +31,7 @@ async function fixture(): Promise<string> {
   return dir;
 }
 
-function isolatedEnv(dir: string): NodeJS.ProcessEnv {
+function isolatedEnv(dir: string): Record<string, string | undefined> & { GIT_CONFIG_GLOBAL: string } {
   return {
     ...process.env,
     GIT_CONFIG_GLOBAL: join(dir, 'global.gitconfig'),
@@ -97,7 +97,7 @@ async function gitRemoteFixture(): Promise<{ dir: string; remote: string }> {
     const timeout = setTimeout(() => reject(new Error('Git daemon did not start')), 10_000);
     daemon.once('error', reject);
     daemon.once('exit', (code) => reject(new Error(`Git daemon exited: ${code}`)));
-    daemon.stderr?.on('data', (chunk) => {
+    daemon.stderr.on('data', (chunk) => {
       if (String(chunk).includes('Ready to rumble')) {
         clearTimeout(timeout);
         resolve();
@@ -207,7 +207,7 @@ describe('git-dedup CLI', () => {
     const env = isolatedEnv(dir);
     const result = await cli.run(['store', ...args], { cwd: dir, env });
     expect(result).toFail();
-    await expect(access(env.GIT_CONFIG_GLOBAL!)).rejects.toThrow();
+    await expect(access(env.GIT_CONFIG_GLOBAL)).rejects.toThrow();
     await expect(access(join(dir, 'new-store'))).rejects.toThrow();
   });
 
@@ -461,7 +461,7 @@ exec git "$@"
 `,
     { mode: 0o755 },
   );
-  await writeFile(env.GIT_CONFIG_GLOBAL!, `[git-dedup]\n gitPath = ${wrapper}\n`);
+  await writeFile(env.GIT_CONFIG_GLOBAL, `[git-dedup]\n gitPath = ${wrapper}\n`);
   const clone = spawnSync('node', [launcher, 'clone', remote, 'consumer'], {
     cwd: dir,
     env,

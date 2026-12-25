@@ -227,7 +227,7 @@
 }
 .callout {
   background: #e5f0e8;
-  padding: 5rem max(1.5rem, calc((100% - 1152px) /2));
+  padding: 5rem max(1.5rem, calc((100% - 1152px) / 2));
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4rem;
