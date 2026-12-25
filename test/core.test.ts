@@ -701,7 +701,13 @@ it('reports each fallback to plain Git once unless quiet', async () => {
   await mkdir(join(root, 'full'));
   await writeFile(join(root, 'full', 'keep.txt'), 'keep\n');
   const output = vi.spyOn(process.stderr, 'write');
-  const messages = () => output.mock.calls.map(([message]) => String(message)).filter((m) => m.includes('plain Git'));
+  // A stderr chunk can hold several lines, such as Git's own error followed by the git-dedup message.
+  const messages = () =>
+    output.mock.calls
+      .map(([chunk]) => String(chunk))
+      .join('')
+      .split(/(?<=\n)/)
+      .filter((line) => line.includes('plain Git'));
   try {
     expect(await api.run(['clone', '--shallow-since', '2000-01-01', remote, 'shallow'])).toBe(0);
     expect(messages()).toEqual(['git-dedup: clone option --shallow-since is not supported; using plain Git\n']);
